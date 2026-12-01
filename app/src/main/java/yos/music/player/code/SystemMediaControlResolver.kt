@@ -31,33 +31,36 @@ class SystemMediaControlResolver(val context: Context) {
                         "com.samsung.android.mdx.quickboard.view.MediaActivity"
                     )
                 }
-                startIntent(intent)
-            }
-
-            else -> {
-                if (Build.VERSION.SDK_INT >= 34) {
-                    // Android 14 及以上
-                    startNativeMediaDialogForAndroid14(context)
-                } else if (Build.VERSION.SDK_INT >= 31) {
-                    // Android 12 及以上
-                    val intent = Intent().apply {
-                        action = "com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG"
-                        setPackage("com.android.systemui")
-                        putExtra("package_name", context.packageName)
-                    }
-                    startNativeMediaDialog(intent)
-                } else if (Build.VERSION.SDK_INT == 30) {
-                    // Android 11
-                    startNativeMediaDialogForAndroid11(context)
-                } else {
-                    val intent = Intent().apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        action = "com.android.settings.panel.action.MEDIA_OUTPUT"
-                        putExtra("com.android.settings.panel.extra.PACKAGE_NAME", context.packageName)
-                    }
-                    startNativeMediaDialog(intent)
+                // Samsung's private quickboard activity is missing or blocked on
+                // newer One UI versions; fall back to the standard system dialog.
+                if (!startIntent(intent)) {
+                    openStandardOutputDialog()
                 }
             }
+
+            else -> openStandardOutputDialog()
+        }
+    }
+
+    private fun openStandardOutputDialog() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            startNativeMediaDialogForAndroid14(context)
+        } else if (Build.VERSION.SDK_INT >= 31) {
+            val intent = Intent().apply {
+                action = "com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG"
+                setPackage("com.android.systemui")
+                putExtra("package_name", context.packageName)
+            }
+            startNativeMediaDialog(intent)
+        } else if (Build.VERSION.SDK_INT == 30) {
+            startNativeMediaDialogForAndroid11(context)
+        } else {
+            val intent = Intent().apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                action = "com.android.settings.panel.action.MEDIA_OUTPUT"
+                putExtra("com.android.settings.panel.extra.PACKAGE_NAME", context.packageName)
+            }
+            startNativeMediaDialog(intent)
         }
     }
 
