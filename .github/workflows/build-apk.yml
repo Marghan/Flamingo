@@ -18,7 +18,14 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
-
+          
+      - name: Fix APK file name
+        run: |
+          for f in app/build/outputs/apk/debug/*.ApK; do
+            [ -e "$f" ] && mv "$f" "${f%.ApK}.apk"
+          done
+          ls -la app/build/outputs/apk/debug/
+          
       - uses: actions/upload-artifact@v4
         with:
           name: Flamingo-debug-apk
